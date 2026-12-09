@@ -41,6 +41,15 @@ const environments = {
             y: 42,
             width: 26,
             target: 'e0003'
+        },
+
+                {
+            id: 'e0001-l0004',
+            image: 'images/down-arrow.svg',
+            x: 47,
+            y: 89,
+            width: 6,
+            target: 'e0004'
         }
     ]
 },
@@ -125,6 +134,48 @@ const environments = {
     target: 'e0001'
 }
 ]
+    },
+
+        e0004: {
+        id: 'e0004',
+        name: 'Office',
+        description: '',
+        image: 'e0004-office.jpg',
+        sound: 'sounds/e0004-office.mp3',
+
+        layers: [
+            {
+                id: 'e0004-l0001',
+                image: 'images/down-arrow.svg',
+                x: 47,
+                y: 89,
+                width: 6,
+                target: 'e0001'
+            },
+
+               {
+                id: 'e0004-l0002',
+                image: 'images/alert-phone.png',
+                x: 5,
+                y: 70,
+                width: 18,
+                type: 'phone',
+
+                screen: {
+                    date: 'JANUARY 2025',
+                    temperature: '3°C',
+                    conditions: 'Icy'
+                }
+            },
+
+                        {
+                id: 'e0004-l0003',
+                image: 'images/coffee-steam.svg',
+                x: 16,
+                y: 43,
+                width: 10
+            }
+        ]
     }
 
 

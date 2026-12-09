@@ -1,0 +1,13 @@
+
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 60 60">
+
+  <path
+    d="M21 4 H39 V29 H57 L30 57 L3 29 H21 Z"
+    fill="white"
+    stroke="#222222"
+    stroke-width="1.5"
+    stroke-linejoin="miter"/>
+
+</svg>
