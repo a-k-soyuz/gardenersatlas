@@ -471,11 +471,75 @@ box-sizing: border-box;
 /* Top navigation icons */
 
 .top-icons {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 18px;
     margin: 0 auto 12px auto;
+}
+
+#weather-display {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+align-items: center;
+gap: 16px;
+background: #82957b;
+color: #172319;
+border: 2px solid #465744;
+border-radius: 3px;
+padding: 5px 12px;
+box-sizing: border-box;
+width: 235px;
+max-width: 235px;
+overflow: hidden;
+flex-shrink: 0;
+min-width: 0;
+}
+
+.weather-alert-ticker {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: Menlo, monospace;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.weather-alert-track {
+    display: flex;
+    width: max-content;
+    animation: weather-scroll 12s linear infinite;
+}
+
+.weather-alert-track span {
+    flex: 0 0 auto;
+    padding-right: 30px;
+}
+
+@keyframes weather-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.weather-date,
+.weather-temperature,
+.weather-conditions {
+    display: inline;
+    font-family: Menlo, monospace;
+    font-size: 10px;
+}
+
+.weather-temperature {
+    font-weight: bold;
+    font-size: 10px;
 }
 
 .home-icon,
@@ -567,6 +631,21 @@ box-sizing: border-box;
     height: auto;
 }
 
+/* Rain preview inside a past-scene window */
+
+.window-rain-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+
+
+
 
 /* Gardener's Atlas — environment transitions */
 
@@ -599,4 +678,154 @@ box-sizing: border-box;
     display: block;
     pointer-events: none;
     z-index: 4;
+}
+
+
+/* Storm Éowyn notification on the painted office telephone */
+
+
+.storm-alert-screen {
+    position: absolute;
+    left: 89.1%;
+    top: 50.5%;
+    width: 7.1%;
+    height: 7.1%;
+    pointer-events: auto;
+    cursor: pointer;
+    overflow: hidden;
+    background: transparent;
+color: #26352a;
+font-family: Menlo, monospace;
+    font-size: clamp(4px, 0.5vw, 7px);
+    line-height: 1.15;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+align-items: stretch;
+    gap: 1px;
+    padding: 1%;
+    padding-left: 1%;
+    box-sizing: border-box;
+    transform: rotate(12deg);
+    opacity: 0;
+visibility: hidden;
+transition: opacity 0.5s ease;
+}
+
+.storm-alert-screen.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+.storm-alert-heading {
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.storm-alert-name {
+    font-size: 1.15em;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.storm-alert-warning {
+    font-size: 1.1em;
+    font-weight: 800;
+}
+
+.storm-alert-message {
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+/* Expanded Storm Éowyn warning */
+
+.storm-alert-panel {
+    position: absolute;
+    top: 5%;
+    left: 5%;
+    width: 31%;
+    padding: 1.5%;
+    box-sizing: border-box;
+    background: rgba(4, 18, 13, 0.96);
+    color: #A4E5B5;
+    font-size: clamp(7px, 0.85vw, 12px);
+    line-height: 1.4;
+    text-align: left;
+    text-transform: uppercase;
+    border: 1px solid #397452;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease;
+    border: none;
+    padding: 0;
+    font-family: Menlo, "SF Mono", monospace;
+}
+
+.storm-alert-panel.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.storm-alert-panel strong {
+    display: block;
+    margin-bottom: 0.5em;
+    font-weight: bold;
+}
+
+/* Ceefax / Teletext warning display */
+
+.teletext-header {
+    background: #82957b;
+    color: #000000;
+    padding: 1.5% 2%;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7em;
+}
+
+.teletext-headline {
+    background: #82957b;
+    color: #000000;
+    padding: 1%, 2%;
+    font-weight: bold;
+    font-size: 1em;
+}
+
+.teletext-red {
+    background: #82957b;
+    color: #000000;
+    padding: 1%, 2%;
+    font-weight: bold;
+    font-size: 1em;
+}
+
+.teletext-date {
+    background: #82957b;
+    color: #000000;
+    padding: 1%, 2%;
+    font-weight: bold;
+    font-size: 1em;
+}
+
+.teletext-message {
+    background: #82957b;
+    color: #000000;
+    padding: 1%, 2%;
+    font-size: 0.7em;
+}
+
+.teletext-advice {
+    background: #82957b;
+    color: #000000;
+    padding: 1%, 2%;
+    font-weight: bold;
+    font-size: 0.7em;
+    font-style: italic;
 }

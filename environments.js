@@ -9,6 +9,12 @@ const environments = {
     image: 'e0001-boggardenpaths.jpg',
     sound: 'sounds/e0001-birds-castlewellan-june-2025.m4a',
 
+    weather: {
+        date: 'Met Office',
+        temperature: '-*',
+        conditions: 'No current alerts'
+    },
+
         layers: [
         {
             id: 'e0001-l0001',
@@ -40,7 +46,12 @@ const environments = {
             x: 18,
             y: 42,
             width: 26,
-            target: 'e0003'
+            target: 'e0003',
+
+            target: 'e0003',
+preview: {
+    animation: 'images/rain.svg'
+}
         },
 
                 {
@@ -60,6 +71,12 @@ const environments = {
     description: '',
     image: 'e0002-springgarden.jpg',
     sound: 'sounds/e0002-hustler-spring-garden-2025.m4a',
+
+        weather: {
+        date: 'Met Office',
+        temperature: '-*',
+        conditions: 'No current alerts'
+    },
 
     layers: [
 
@@ -110,6 +127,12 @@ const environments = {
         image: 'e0003-boggardenpaths-2023.jpg',
         sound: 'sounds/e0003-boggardenpaths-2023-rain.mp3',
 
+                weather: {
+            date: 'Met Office',
+            temperature: '-*',
+            conditions: 'Yellow - Rain'
+        },
+
         layers: [
     {
         id: 'e0003-l0001',
@@ -142,6 +165,12 @@ const environments = {
         description: '',
         image: 'e0004-office.jpg',
         sound: 'sounds/e0004-office.mp3',
+
+                weather: {
+            date: 'Met Office',
+            temperature: '-*',
+            conditions: 'No alerts'
+        },
 
         layers: [
             {

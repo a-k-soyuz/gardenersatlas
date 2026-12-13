@@ -5,9 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const environment = document.getElementById('environment');
     const image = document.getElementById('environment-image');
+    const weatherDisplay = document.getElementById('weather-display');
     const layerContainer = document.getElementById('layer-container');
 
     const audio = document.getElementById('environment-audio');
+    // Separate audio player for past-scene window previews
+
+    const previewAudio = new Audio();
     const soundToggle = document.getElementById('sound-toggle');
 
     // Remember the visitor's sound preference
@@ -81,6 +85,49 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSoundButton();
     }
 
+    // Gentle hover sound for interactive objects in Bog Garden Paths
+
+function playGentleHoverSound() {
+
+    if (!soundEnabled) {
+        return;
+    }
+
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+        return;
+    }
+
+    const context = new AudioContextClass();
+
+    context.resume().then(() => {
+
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(0, context.currentTime);
+        gain.gain.linearRampToValueAtTime(0.035, context.currentTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.9);
+
+        gain.connect(context.destination);
+
+        [523.25, 659.25].forEach(frequency => {
+
+            const oscillator = context.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+
+            oscillator.connect(gain);
+            oscillator.start();
+            oscillator.stop(context.currentTime + 0.95);
+
+        });
+
+        setTimeout(() => context.close(), 1200);
+
+    }).catch(() => {});
+}
+
    // Track whether an environment has already been displayed
 
 let hasDisplayedInitialEnvironment = false;
@@ -95,7 +142,26 @@ let hasDisplayedInitialEnvironment = false;
         return;
     }
 
+    // Stop any active past-scene window preview when navigating
+
+previewAudio.pause();
+previewAudio.currentTime = 0;
+
+document.querySelectorAll('.past-window.is-previewing').forEach(window => {
+    window.classList.remove('is-previewing');
+});
+
     environment.dataset.environment = environmentID;
+
+    // Update the standalone weather display
+
+if (currentEnvironment.weather) {
+    weatherDisplay.innerHTML = `
+        <span class="weather-date">${currentEnvironment.weather.date}</span>
+        <span class="weather-temperature">${currentEnvironment.weather.temperature}</span>
+        <span class="weather-conditions">${currentEnvironment.weather.conditions}</span>
+    `;
+}
 
 // Determine whether this is the first environment or a transition
 
@@ -264,6 +330,20 @@ screen.appendChild(temperature);
 
     layerElement.appendChild(windowImage);
 
+    // Create the rain preview inside the 2023 window
+
+const windowRain = document.createElement('img');
+windowRain.src = 'images/rain.svg';
+windowRain.alt = '';
+windowRain.setAttribute('aria-hidden', 'true');
+windowRain.classList.add('window-rain-preview');
+
+layerElement.appendChild(windowRain);
+
+// Reveal the rain while the window is hovered
+
+
+
     const yearLabel = document.createElement('div');
     yearLabel.classList.add('past-window-year');
     yearLabel.textContent = '2023';
@@ -297,7 +377,6 @@ if (layer.id === 'e0002-l0002') {
     layerElement.classList.add('mower-intermittent');
 }
 
-// Apply painting coordinates to ordinary layers.
 // The phone is positioned separately in the wooden menu.
 
 if (layer.type !== 'phone') {
@@ -311,6 +390,101 @@ if (layer.type !== 'phone') {
     if (layer.target) {
     layerElement.addEventListener('click', () => {
         window.location.hash = layer.target;
+    });
+}
+
+// Gentle hover sound for the sprayer in e0001
+
+if (environmentID === 'e0001' && layer.id === 'e0001-l0001') {
+    layerElement.addEventListener('mouseenter', () => {
+        playGentleHoverSound();
+    });
+}
+
+// Subtle click sound for navigation arrows
+
+if (
+    layer.id === 'e0001-l0004' ||
+    layer.id === 'e0002-l0003' ||
+    layer.id === 'e0003-l0002' ||
+    layer.id === 'e0004-l0001'
+) {
+    layerElement.addEventListener('mouseenter', () => {
+        playArrowClick();
+    });
+}
+
+// Subtle interface click for navigation arrows
+
+function playArrowClick() {
+
+    if (!soundEnabled) {
+        return;
+    }
+
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+        return;
+    }
+
+    const context = new AudioContextClass();
+
+    context.resume().then(() => {
+
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(1100, context.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(
+            650,
+            context.currentTime + 0.045
+        );
+
+        gain.gain.setValueAtTime(0.018, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            context.currentTime + 0.05
+        );
+
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.05);
+
+        oscillator.onended = () => context.close();
+
+    }).catch(() => {});
+}
+
+// Preview an earlier scene when its window is hovered
+
+if (layer.preview && layer.target) {
+
+    const previewEnvironment = environments[layer.target];
+
+    layerElement.addEventListener('mouseenter', () => {
+
+        // Play the sound belonging to the earlier scene
+
+        if (soundEnabled && previewEnvironment.sound) {
+            previewAudio.src = previewEnvironment.sound;
+            previewAudio.currentTime = 0;
+            previewAudio.play().catch(() => {});
+        }
+
+    });
+
+    layerElement.addEventListener('mouseleave', () => {
+
+        // Stop the preview sound
+
+        previewAudio.pause();
+        previewAudio.currentTime = 0;
+
     });
 }
 
@@ -370,15 +544,135 @@ if (layer.id === 'e0002-l0002') {
 
     showMower();
 }
+    });
+    }
 
+
+   
+    // Add the Storm Éowyn alert to the painted office telephone
+
+    if (environmentID === 'e0004') {
+
+        const normalWeatherContent = weatherDisplay.innerHTML;
+        const stormAlert = document.createElement('div');
+        stormAlert.classList.add('storm-alert-screen');
+
+        stormAlert.innerHTML = `
+            <div class="storm-alert-heading">**MET OFFICE**</div>
+            
+            <div class="storm-alert-warning">Update</div>
+        `;
+
+        layerContainer.appendChild(stormAlert);
+
+             
+
+                        stormAlert.addEventListener('mouseenter', () => {
+           weatherDisplay.innerHTML = `
+    <div class="weather-alert-ticker">
+        <div class="weather-alert-track">
+            <span>⚠ RED WARNING — STORM ÉOWYN — SEVERE WINDS EXPECTED —</span>
+            <span>⚠ RED WARNING — STORM ÉOWYN — SEVERE WINDS EXPECTED —</span>
+        </div>
+    </div>
+`;
+
+            if (soundEnabled) {
+                const AudioContextClass =
+                    window.AudioContext || window.webkitAudioContext;
+
+                if (AudioContextClass) {
+                    const context = new AudioContextClass();
+
+                    context.resume().then(() => {
+                        [880, 1174.66].forEach((frequency, index) => {
+                            const oscillator = context.createOscillator();
+                            const gain = context.createGain();
+
+                            oscillator.type = 'sine';
+                            oscillator.frequency.value = frequency;
+
+                            const startTime = context.currentTime + index * 0.16;
+
+                            gain.gain.setValueAtTime(0, startTime);
+                            gain.gain.linearRampToValueAtTime(0.09, startTime + 0.025);
+                            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+
+                            oscillator.connect(gain);
+                            gain.connect(context.destination);
+
+                            oscillator.start(startTime);
+                            oscillator.stop(startTime + 0.36);
+                        });
+
+                        setTimeout(() => context.close(), 1000);
+                    }).catch(() => {});
+                }
+            }
+        });
+
+        stormAlert.addEventListener('mouseleave', () => {
+    weatherDisplay.innerHTML = normalWeatherContent;
 });
 
+        // Reveal the alert after two seconds
+
+        setTimeout(() => {
+
+            stormAlert.classList.add('is-visible');
+
+            // Play a gentle two-note notification chime
+
+            if (soundEnabled) {
+
+                const AudioContextClass =
+                    window.AudioContext || window.webkitAudioContext;
+
+                if (AudioContextClass) {
+
+                    const context = new AudioContextClass();
+
+                    context.resume().then(() => {
+
+                        [880, 1174.66].forEach((frequency, index) => {
+
+                            const oscillator = context.createOscillator();
+                            const gain = context.createGain();
+
+                            oscillator.type = 'sine';
+                            oscillator.frequency.value = frequency;
+
+                            const startTime = context.currentTime + index * 0.16;
+
+                            gain.gain.setValueAtTime(0, startTime);
+                            gain.gain.linearRampToValueAtTime(0.09, startTime + 0.025);
+                            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+
+                            oscillator.connect(gain);
+                            gain.connect(context.destination);
+
+                            oscillator.start(startTime);
+                            oscillator.stop(startTime + 0.36);
+
+                        });
+
+                        setTimeout(() => context.close(), 1000);
+
+                    }).catch(() => {});
+
+                }
+            }
+
+                }, 2000);
     }
+
+    // Finish displaying the environment
 
     changeEnvironmentSound(currentEnvironment);
 
-    console.log('Current environment:', environmentID);
-}
+    console.log('Environment loaded:', currentEnvironment.name);
+
+    }
 
     // Handle environment navigation
 
