@@ -829,3 +829,26 @@ transition: opacity 0.5s ease;
     font-size: 0.7em;
     font-style: italic;
 }
+
+/* Mobile layout for top navigation and weather display */
+
+@media (max-width: 600px) {
+
+    #weather-display {
+        width: 100px;
+        max-width: 100px;
+        padding: 4px 6px;
+        gap: 5px;
+    }
+
+    .weather-date,
+    .weather-temperature,
+    .weather-conditions {
+        font-size: 8px;
+    }
+
+    .top-icons {
+        gap: 7px;
+    }
+
+}
